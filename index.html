@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
 <title>Jardival · Centro de mando</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
@@ -114,7 +114,7 @@
   .led-dato .seg-off{fill:rgba(255,255,255,.04)}
   .led-dato small{font-size:44px;font-weight:800;color:#F2F2F2;margin-top:6px}
   .led-fecha{position:absolute;bottom:70px;left:0;right:0;text-align:center;font-size:40px;font-weight:700;color:#5A5A5A;letter-spacing:3px;text-transform:uppercase}
-  .sinred{position:absolute;right:48px;top:128px;font-size:22px;font-weight:700;color:var(--oro);display:none}
+  .sinred{position:absolute;z-index:10;right:48px;top:128px;font-size:22px;font-weight:700;color:var(--oro);display:none}
 </style>
 </head>
 <body>
@@ -242,9 +242,21 @@ function contar(el, hasta, fmt){
   requestAnimationFrame(paso);
 }
 
-function ajustar(){ const s = Math.min(innerWidth/1920, innerHeight/1080), st = $('stage');
-  st.style.transform = `scale(${s})`; st.style.left = (innerWidth-1920*s)/2+'px'; st.style.top = (innerHeight-1080*s)/2+'px'; }
-addEventListener('resize', ajustar); ajustar();
+/* Ajusta el escenario de 1920x1080 a lo que la tele REALMENTE muestra.
+   Algunos navegadores de TV dicen que la ventana es más ancha de lo visible (zoom), por eso se usa la medida más chica. */
+function ajustar(){
+  const vv = window.visualViewport, de = document.documentElement;
+  const medidas = (a) => a.filter(x => x > 0);
+  const w = Math.min(...medidas([innerWidth, de.clientWidth, vv && vv.width, screen.width]));
+  const h = Math.min(...medidas([innerHeight, de.clientHeight, vv && vv.height, screen.height]));
+  const s = Math.min(w/1920, h/1080), st = $('stage');
+  st.style.transform = `scale(${s})`; st.style.left = (w-1920*s)/2+'px'; st.style.top = (h-1080*s)/2+'px';
+  window.scrollTo(0, 0);
+  if (location.hash.includes('debug')) { $('sinred').style.display = 'block';
+    $('sinred').textContent = `inner ${innerWidth}x${innerHeight} · client ${de.clientWidth}x${de.clientHeight} · vv ${vv ? Math.round(vv.width)+'x'+Math.round(vv.height)+' z'+vv.scale : '-'} · screen ${screen.width}x${screen.height} · dpr ${devicePixelRatio}`; }
+}
+addEventListener('resize', ajustar); if (window.visualViewport) visualViewport.addEventListener('resize', ajustar);
+ajustar(); setTimeout(ajustar, 1500); setInterval(ajustar, 60000);
 
 /* ===== Reloj, saludo y modo noche ===== */
 function reloj(){
