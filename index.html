@@ -96,24 +96,24 @@
   #noche{position:absolute;inset:0;background:#000;display:none;z-index:9;align-items:center;justify-content:center}
   #noche.on{display:flex}
   /* Reloj LED estilo velador */
-  .led{display:flex;align-items:center;gap:56px;padding:70px 80px;border-radius:48px;background:#050505;
-    box-shadow:0 0 0 3px #161616, inset 0 0 80px rgba(0,0,0,.9);transition:transform 3s ease}
-  .led-dias{list-style:none;display:flex;flex-direction:column;gap:6px;font-size:44px;font-weight:800;letter-spacing:2px;color:#EDEDED;line-height:1.1}
-  .led-dias li.hoy{color:#FF7A1A;text-shadow:0 0 18px rgba(255,122,26,.7)}
+  /* Todo muy tenue: fondo negro puro, sin marco, sin brillos, para que alumbre lo mínimo con la luz apagada */
+  .led{display:flex;align-items:center;gap:56px;padding:70px 80px;background:#000;transition:transform 3s ease}
+  .led-dias{list-style:none;display:flex;flex-direction:column;gap:6px;font-size:44px;font-weight:800;letter-spacing:2px;color:#262626;line-height:1.1}
+  .led-dias li.hoy{color:#5C2C0A}
   .led-hora{display:flex;align-items:center;gap:26px}
   .led-hora svg{height:430px;width:258px;overflow:visible}
-  .seg-on{fill:#FF7A1A;filter:drop-shadow(0 0 10px rgba(255,122,26,.65))}
-  .seg-off{fill:rgba(255,122,26,.05)}
+  .seg-on{fill:#5C2C0A}
+  .seg-off{fill:transparent}
   .led-puntos{display:flex;flex-direction:column;gap:120px}
-  .led-puntos i{width:46px;height:46px;border-radius:10px;background:#FF7A1A;box-shadow:0 0 18px rgba(255,122,26,.7)}
-  .led-puntos.off i{opacity:.12;box-shadow:none}
+  .led-puntos i{width:46px;height:46px;border-radius:10px;background:#5C2C0A}
+  .led-puntos.off i{opacity:0}
   .led-lado{display:flex;flex-direction:column;gap:60px;padding-left:20px}
   .led-dato{display:flex;align-items:flex-start;gap:10px}
   .led-dato svg{height:170px;width:102px;overflow:visible}
-  .led-dato .seg-on{fill:#F2F2F2;filter:drop-shadow(0 0 8px rgba(255,255,255,.45))}
-  .led-dato .seg-off{fill:rgba(255,255,255,.04)}
-  .led-dato small{font-size:44px;font-weight:800;color:#F2F2F2;margin-top:6px}
-  .led-fecha{position:absolute;bottom:70px;left:0;right:0;text-align:center;font-size:40px;font-weight:700;color:#5A5A5A;letter-spacing:3px;text-transform:uppercase}
+  .led-dato .seg-on{fill:#2B2B2B}
+  .led-dato .seg-off{fill:transparent}
+  .led-dato small{font-size:44px;font-weight:800;color:#2B2B2B;margin-top:6px}
+  .led-fecha{display:none}
   .sinred{position:absolute;z-index:10;right:48px;top:128px;font-size:22px;font-weight:700;color:var(--oro);display:none}
 </style>
 </head>
@@ -194,7 +194,8 @@ if (_hash.get('k')) { try { localStorage.setItem('jardival_k', _hash.get('k')); 
 const API_KEY = window.__K || _hash.get('k') || (() => { try { return localStorage.getItem('jardival_k') || ''; } catch(e){ return ''; } })();
 const API_URL = window.__API || (API_KEY ? API_BASE : '');
 const CONSULTA_MS = 15 * 1000;          // revisa cambios cada 15 segundos
-const NOCHE_DESDE = 22, NOCHE_HASTA = 7;  // pantalla negra de 22:00 a 07:00
+const MODO_NOCHE = false;                 // APAGADO por ahora (Nico avisa cuando activarlo): true = reloj tenue de 22:00 a 07:00
+const NOCHE_DESDE = 22, NOCHE_HASTA = 7;
 const TZ = 'America/Santiago';
 
 /* Datos de muestra para ver el diseño sin conexión */
@@ -265,7 +266,7 @@ function reloj(){
   $('hora').textContent = hhmm;
   $('fecha').textContent = d.toLocaleDateString('es-CL',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'});
   $('saludo').innerHTML = (h < 12 ? 'Buenos días' : h < 20 ? 'Buenas tardes' : 'Buenas noches') + ', <b>Nico</b>';
-  const noche = h >= NOCHE_DESDE || h < NOCHE_HASTA;
+  const noche = (MODO_NOCHE && (h >= NOCHE_DESDE || h < NOCHE_HASTA)) || location.hash.includes('noche');
   $('noche').classList.toggle('on', noche); document.documentElement.style.background = document.body.style.background = noche ? '#000' : '';
   if (noche) relojLed(d, hhmm);
 }
