@@ -399,7 +399,7 @@ function pintar(D){
   $('ads').innerHTML = C.ads.slice(0,MAXAD).map(a =>
     `<div class="ad ${a.est.c}"><div><b>${esc(a.nombre)}</b><small>${esc(a.est.p)}</small></div><em>${a.est.t}</em></div>`).join('')
     || '<div class="vacio" style="font-size:32px;padding:10px 0">No hay anuncios activos</div>';
-  $('actAds').textContent = C.ads.length > MAXAD ? `${C.ads.length} activos · + ${C.ads.length-MAXAD} más` : C.ads.length ? `${C.ads.length} activos` : '';
+  $('actAds').textContent = C.ads.length > MAXAD ? `${C.ads.length} activos · + ${C.ads.length-MAXAD} más` : C.ads.length ? `${C.ads.length} ${C.ads.length === 1 ? 'activo' : 'activos'}` : '';
   const tope = $('tareas').clientHeight - 50; let ocultas = Math.max(0, t.length - MAX);
   [...$('lista').children].reverse().forEach(el => { if ($('lista').children.length > 1 && el.offsetTop + el.offsetHeight > tope) { el.remove(); ocultas++; } });
   $('mas').textContent = ocultas ? `+ ${ocultas} más` : '';
