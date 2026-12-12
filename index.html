@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jardival · Centro de mando</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0D1611; --card:#15231B; --borde:#22362A; --txt:#FFFFFF; --suave:#A3B8AA;
+    --lima:#8BD13A; --verde:#1E9A4B; --oro:#FFC23D; --rojo:#FF5A4E; --celeste:#5CC8FF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
+    font-family:'Inter',system-ui,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums}
+  /* Escenario fijo 1920x1080 que se escala a la tele */
+  #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;
+    display:grid;grid-template-rows:120px 1fr 165px;background:var(--bg)}
+
+  /* Encabezado */
+  header{display:flex;align-items:center;justify-content:space-between;padding:0 48px;border-bottom:2px solid var(--borde)}
+  .brand{display:flex;align-items:center;gap:20px}
+  .emblema{width:88px;height:88px}
+  .marca{height:84px;width:255px}
+  .saludo{font-size:40px;font-weight:700;color:var(--suave)}
+  .saludo b{color:var(--txt)}
+  .reloj{text-align:right}
+  .reloj b{display:block;font-size:68px;font-weight:800;line-height:1;letter-spacing:-1px}
+  .reloj span{font-size:26px;font-weight:600;color:var(--suave);text-transform:capitalize}
+
+  main{display:grid;grid-template-columns:740px 1fr;gap:32px;padding:26px 48px;min-height:0}
+  .card{background:var(--card);border:2px solid var(--borde);border-radius:24px;padding:28px 34px;position:relative;overflow:hidden}
+  .titulo{font-size:30px;font-weight:800;letter-spacing:2px;color:var(--suave);text-transform:uppercase;margin-bottom:18px;
+    display:flex;justify-content:space-between;align-items:center}
+  .titulo .n{background:var(--rojo);color:#fff;border-radius:999px;font-size:26px;padding:4px 18px;letter-spacing:0}
+  .titulo .n.cero{background:var(--verde)}
+
+  /* Tareas */
+  #tareas{display:flex;flex-direction:column}
+  .lista{display:flex;flex-direction:column;gap:16px}
+  .tarea{display:grid;grid-template-columns:14px 1fr auto;gap:22px;align-items:center;background:#1B2D22;border-radius:16px;
+    padding:20px 24px 20px 0;min-height:96px}
+  .tarea i{align-self:stretch;border-radius:16px 0 0 16px;background:var(--celeste)}
+  .tarea.alta i{background:var(--rojo)} .tarea.media i{background:var(--oro)}
+  .tarea p{font-size:36px;font-weight:700;line-height:1.2;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .tarea em{font-style:normal;font-size:26px;font-weight:800;color:var(--suave);white-space:nowrap}
+  .tarea.hoy em{color:var(--oro)} .tarea.atrasada em{color:var(--rojo)}
+  .tarea.nueva{animation:nueva 2.5s ease}
+  @keyframes nueva{0%{background:var(--lima);transform:scale(1.03)}100%{background:#1B2D22;transform:none}}
+  .mas{font-size:28px;font-weight:700;color:var(--suave);margin-top:14px}
+  .vacio{font-size:40px;font-weight:800;color:var(--lima);padding:30px 0}
+
+  /* Derecha */
+  .der{display:grid;grid-template-rows:auto auto 1fr;gap:24px;min-height:0}
+  .hero{display:grid;grid-template-columns:1fr 400px;gap:30px;padding:24px 34px;align-items:center}
+  .hero .label{font-size:30px;font-weight:800;letter-spacing:2px;color:var(--suave);text-transform:uppercase}
+  .hero .monto{font-size:128px;font-weight:900;line-height:1.02;color:var(--lima);letter-spacing:-4px}
+  .barra{height:30px;background:#0E1913;border-radius:999px;overflow:hidden;margin-top:14px}
+  .barra b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--verde),var(--lima));border-radius:999px;
+    transition:width 2s cubic-bezier(.2,.8,.2,1)}
+  .hero .sub{font-size:27px;font-weight:600;color:var(--suave);margin-top:14px}
+  .hero .sub b{color:var(--txt)}
+  .vs{border-left:2px solid var(--borde);padding-left:34px}
+  .vs .label{font-size:26px}
+  .vs .ant{font-size:58px;font-weight:800;margin:6px 0 10px}
+  .vs .pct{font-size:34px;font-weight:800;color:var(--oro)}
+  .vs .pct.ok{color:var(--lima)}
+
+  .tres{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+  .tres .card{padding:22px 30px}
+  .kpi .label{font-size:26px;font-weight:800;letter-spacing:1.5px;color:var(--suave);text-transform:uppercase}
+  .kpi .v{font-size:80px;font-weight:900;line-height:1.05;margin-top:6px;letter-spacing:-2px}
+  .kpi .s{font-size:26px;font-weight:600;color:var(--suave);margin-top:4px}
+  .kpi .s b{color:var(--txt)} .up{color:var(--lima)!important} .down{color:var(--rojo)!important}
+
+  .aviso{display:flex;align-items:center;gap:28px;padding:20px 30px}
+  .aviso .ic{flex:none;width:84px;height:84px;border-radius:24px;display:grid;place-items:center;font-size:54px;font-weight:900}
+  .aviso.ok .ic{background:rgba(139,209,58,.16);color:var(--lima)}
+  .aviso.warn .ic{background:rgba(255,194,61,.16);color:var(--oro)}
+  .aviso.bad .ic{background:rgba(255,90,78,.16);color:var(--rojo)}
+  .aviso h3{font-size:38px;font-weight:800;line-height:1.15}
+  .aviso p{font-size:28px;font-weight:600;color:var(--suave);margin-top:6px}
+  .fade{animation:fade .8s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  /* Frase */
+  footer{display:flex;align-items:center;padding:0 48px;gap:36px;background:#0A110D;border-top:2px solid var(--borde)}
+  footer .tag{flex:none;font-size:24px;font-weight:900;letter-spacing:3px;color:var(--bg);background:var(--lima);
+    padding:12px 20px;border-radius:12px}
+  #frase{font-size:76px;font-weight:900;line-height:1.05;letter-spacing:-1px}
+  #frase .l{color:var(--lima)} #frase .r{color:var(--rojo)} #frase .o{color:var(--oro)}
+
+  /* Modo noche */
+  #noche{position:absolute;inset:0;background:#000;display:none;z-index:9;align-items:center;justify-content:center}
+  #noche.on{display:flex}
+  /* Reloj LED estilo velador */
+  .led{display:flex;align-items:center;gap:56px;padding:70px 80px;border-radius:48px;background:#050505;
+    box-shadow:0 0 0 3px #161616, inset 0 0 80px rgba(0,0,0,.9);transition:transform 3s ease}
+  .led-dias{list-style:none;display:flex;flex-direction:column;gap:6px;font-size:44px;font-weight:800;letter-spacing:2px;color:#EDEDED;line-height:1.1}
+  .led-dias li.hoy{color:#FF7A1A;text-shadow:0 0 18px rgba(255,122,26,.7)}
+  .led-hora{display:flex;align-items:center;gap:26px}
+  .led-hora svg{height:430px;width:258px;overflow:visible}
+  .seg-on{fill:#FF7A1A;filter:drop-shadow(0 0 10px rgba(255,122,26,.65))}
+  .seg-off{fill:rgba(255,122,26,.05)}
+  .led-puntos{display:flex;flex-direction:column;gap:120px}
+  .led-puntos i{width:46px;height:46px;border-radius:10px;background:#FF7A1A;box-shadow:0 0 18px rgba(255,122,26,.7)}
+  .led-puntos.off i{opacity:.12;box-shadow:none}
+  .led-lado{display:flex;flex-direction:column;gap:60px;padding-left:20px}
+  .led-dato{display:flex;align-items:flex-start;gap:10px}
+  .led-dato svg{height:170px;width:102px;overflow:visible}
+  .led-dato .seg-on{fill:#F2F2F2;filter:drop-shadow(0 0 8px rgba(255,255,255,.45))}
+  .led-dato .seg-off{fill:rgba(255,255,255,.04)}
+  .led-dato small{font-size:44px;font-weight:800;color:#F2F2F2;margin-top:6px}
+  .led-fecha{position:absolute;bottom:70px;left:0;right:0;text-align:center;font-size:40px;font-weight:700;color:#5A5A5A;letter-spacing:3px;text-transform:uppercase}
+  .sinred{position:absolute;right:48px;top:128px;font-size:22px;font-weight:700;color:var(--oro);display:none}
+</style>
+</head>
+<body>
+<div id="stage">
+  <header>
+    <div class="brand">
+      <svg width="0" height="0" style="position:absolute"><defs><g id="jvLogo"><g transform="translate(215.00 30) scale(1.7000)">
+<circle cx="50" cy="50" r="48" fill="#1C3A2B"/>
+<path d="M50 80 C 32 70, 20 48, 24 20 C 44 28, 54 52, 50 80 Z" fill="#1E9A4B"/>
+<path d="M50 80 C 68 70, 80 48, 76 20 C 56 28, 46 52, 50 80 Z" fill="#7CC42A"/>
+<path d="M50 78 C 40 62, 32 44, 27 25" stroke="#1C3A2B" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+<path d="M50 78 C 60 62, 68 44, 73 25" stroke="#1C3A2B" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+</g>
+<path d="M140.152 289.16799999999995Q133.432 289.16799999999995 128.584 286.8159999999999Q123.73599999999999 284.46399999999994 120.088 280.09599999999995L131.248 269.104Q133.024 271.45599999999996 135.33999999999997 272.65599999999995Q137.65599999999998 273.85599999999994 140.63199999999998 273.85599999999994Q143.248 273.85599999999994 145.29999999999998 272.76399999999995Q147.35199999999998 271.67199999999997 148.56399999999996 269.5Q149.77599999999998 267.328 149.77599999999998 264.01599999999996V219.99999999999994H167.00799999999998V263.224Q167.00799999999998 271.23999999999995 163.75599999999997 277.04799999999994Q160.504 282.85599999999994 154.504 286.01199999999994Q148.504 289.16799999999995 140.152 289.16799999999995Z M194.40800000000002 289.02399999999994Q187.88 289.02399999999994 182.804 285.856Q177.728 282.688 174.836 277.192Q171.944 271.69599999999997 171.944 264.616Q171.944 257.51199999999994 174.836 251.97999999999996Q177.728 246.44799999999998 182.804 243.30399999999997Q187.88 240.15999999999997 194.40800000000002 240.15999999999997Q198.824 240.15999999999997 202.472 241.76799999999997Q206.12 243.37599999999998 208.484 246.23199999999997Q210.848 249.08799999999997 211.352 252.78399999999996V276.4Q210.848 280.09599999999995 208.496 282.952Q206.144 285.808 202.484 287.41599999999994Q198.824 289.02399999999994 194.40800000000002 289.02399999999994ZM198.008 274.14399999999995Q202.136 274.14399999999995 204.656 271.46799999999996Q207.176 268.792 207.176 264.592Q207.176 261.76 206.048 259.63599999999997Q204.92000000000002 257.51199999999994 202.856 256.27599999999995Q200.792 255.03999999999996 198.07999999999998 255.03999999999996Q195.392 255.03999999999996 193.328 256.27599999999995Q191.264 257.51199999999994 190.05200000000002 259.67199999999997Q188.84 261.832 188.84 264.592Q188.84 267.352 190.01600000000002 269.51199999999994Q191.192 271.67199999999997 193.292 272.90799999999996Q195.392 274.14399999999995 198.008 274.14399999999995ZM206.576 288.06399999999996V275.46399999999994L208.976 264.01599999999996L206.576 252.66399999999996V241.11999999999995H222.96800000000002V288.06399999999996Z M230.71200000000002 288.06399999999996V241.11999999999995H247.464V288.06399999999996ZM247.464 262.50399999999996 240.0 256.21599999999995Q242.736 248.27199999999996 247.3435582822086 244.21599999999995Q251.9511165644172 240.15999999999997 259.392 240.15999999999997Q262.704 240.15999999999997 265.164 241.04799999999997Q267.624 241.93599999999998 269.304 243.71199999999996L259.656 256.71999999999997Q258.84000000000003 255.80799999999996 257.476 255.26799999999997Q256.112 254.72799999999995 254.328 254.72799999999995Q251.064 254.72799999999995 249.264 256.7018867924528Q247.464 258.67577358490564 247.464 262.50399999999996Z M292.35999999999996 289.02399999999994Q285.544 289.02399999999994 280.36125153374235 285.8566315789473Q275.17850306748466 282.6892631578947 272.2492515337423 277.1926315789473Q269.32 271.69599999999997 269.32 264.61092682926824Q269.32 257.5010731707317 272.248 251.97453658536583Q275.176 246.44799999999998 280.3553846153846 243.30399999999997Q285.5347692307692 240.15999999999997 292.35999999999996 240.15999999999997Q296.84799999999996 240.15999999999997 300.67599999999993 241.76799999999997Q304.50399999999996 243.37599999999998 307.08399999999995 246.23199999999997Q309.664 249.08799999999997 310.168 252.78399999999996V275.67999999999995Q309.664 279.376 307.096 282.412Q304.52799999999996 285.448 300.688 287.236Q296.84799999999996 289.02399999999994 292.35999999999996 289.02399999999994ZM295.38399999999996 274.14399999999995Q298.16799999999995 274.14399999999995 300.1932647058823 272.9400536912751Q302.2185294117647 271.7361073825503 303.3852647058823 269.5800536912751Q304.55199999999996 267.424 304.55199999999996 264.592Q304.55199999999996 261.75071698113203 303.4189565217391 259.6336226415094Q302.2859130434782 257.51652830188675 300.2269565217391 256.27826415094336Q298.16799999999995 255.03999999999996 295.46799999999996 255.03999999999996Q292.768 255.03999999999996 290.70585915492956 256.28037914691936Q288.64371830985914 257.5207582938388 287.42985915492955 259.67757345971563Q286.21599999999995 261.8343886255924 286.21599999999995 264.592Q286.21599999999995 267.352 287.39004926108373 269.51104Q288.56409852216746 271.67008 290.671724137931 272.90703999999994Q292.77934975369453 274.14399999999995 295.38399999999996 274.14399999999995ZM320.344 288.06399999999996H303.952V275.46399999999994L306.352 264.01599999999996L303.592 252.66399999999996V218.07999999999998H320.344Z M328.03999999999996 288.06399999999996V241.11999999999995H344.792V288.06399999999996ZM336.41599999999994 235.69599999999997Q332.64799999999997 235.69599999999997 330.15199999999993 233.11599999999999Q327.65599999999995 230.53599999999997 327.65599999999995 226.76799999999997Q327.65599999999995 222.99999999999994 330.15199999999993 220.41999999999996Q332.64799999999997 217.83999999999997 336.41599999999994 217.83999999999997Q340.28 217.83999999999997 342.72799999999995 220.41999999999996Q345.17599999999993 222.99999999999994 345.17599999999993 226.76799999999997Q345.17599999999993 230.53599999999997 342.72799999999995 233.11599999999999Q340.28 235.69599999999997 336.41599999999994 235.69599999999997Z" fill="#FFFFFF"/>
+<path d="M366.67199999999997 288.06399999999996 347.52 241.11999999999995H365.424L377.568 280.67199999999997H370.728L382.82399999999996 241.11999999999995H400.536L381.384 288.06399999999996Z M422.872 289.02399999999994Q416.344 289.02399999999994 411.26800000000003 285.856Q406.192 282.688 403.3 277.192Q400.408 271.69599999999997 400.408 264.616Q400.408 257.51199999999994 403.3 251.97999999999996Q406.192 246.44799999999998 411.26800000000003 243.30399999999997Q416.344 240.15999999999997 422.872 240.15999999999997Q427.288 240.15999999999997 430.93600000000004 241.76799999999997Q434.584 243.37599999999998 436.948 246.23199999999997Q439.312 249.08799999999997 439.816 252.78399999999996V276.4Q439.312 280.09599999999995 436.96000000000004 282.952Q434.608 285.808 430.948 287.41599999999994Q427.288 289.02399999999994 422.872 289.02399999999994ZM426.472 274.14399999999995Q430.6 274.14399999999995 433.12 271.46799999999996Q435.64 268.792 435.64 264.592Q435.64 261.76 434.512 259.63599999999997Q433.384 257.51199999999994 431.32 256.27599999999995Q429.256 255.03999999999996 426.544 255.03999999999996Q423.856 255.03999999999996 421.79200000000003 256.27599999999995Q419.728 257.51199999999994 418.51599999999996 259.67199999999997Q417.304 261.832 417.304 264.592Q417.304 267.352 418.48 269.51199999999994Q419.656 271.67199999999997 421.756 272.90799999999996Q423.856 274.14399999999995 426.472 274.14399999999995ZM435.04 288.06399999999996V275.46399999999994L437.44 264.01599999999996L435.04 252.66399999999996V241.11999999999995H451.432V288.06399999999996Z M459.176 288.06399999999996V218.07999999999998H475.928V288.06399999999996Z" fill="#1E9A4B"/>
+<path d="M215.076 328.907Q213.924 328.907 213.051 328.466Q212.178 328.025 211.602 327.25999999999993L213.2715 325.68499999999995Q213.5865 326.14399999999995 214.04325 326.38699999999994Q214.5 326.62999999999994 215.058 326.62999999999994Q215.6295 326.62999999999994 216.04575 326.39374999999995Q216.46200000000002 326.15749999999997 216.69375000000002 325.70975Q216.9255 325.26199999999994 216.9255 324.62299999999993V316.06399999999996H219.3825V324.46549999999996Q219.3825 325.80649999999997 218.84924999999998 326.80549999999994Q218.316 327.80449999999996 217.353 328.35574999999994Q216.39000000000001 328.907 215.076 328.907Z M228.854 328.71799999999996 233.9615 316.06399999999996H235.95950000000002L241.0265 328.71799999999996H238.4165L234.497 318.34099999999995H235.388L231.419 328.71799999999996ZM231.56300000000002 326.35549999999995V324.3035H238.3625V326.35549999999995Z M252.46 323.43049999999994V321.527H255.394Q256.29400000000004 321.527 256.789 321.06575Q257.284 320.6045 257.284 319.79449999999997Q257.284 319.05199999999996 256.79575 318.55699999999996Q256.3075 318.06199999999995 255.40750000000003 318.06199999999995H252.46V316.06399999999996H255.61900000000003Q256.843 316.06399999999996 257.77 316.54324999999994Q258.697 317.0225 259.21225000000004 317.85274999999996Q259.7275 318.68299999999994 259.7275 319.75399999999996Q259.7275 320.86549999999994 259.21000000000004 321.68899999999996Q258.6925 322.5125 257.7565 322.9715Q256.82050000000004 323.43049999999994 255.574 323.43049999999994ZM250.66450000000003 328.71799999999996V316.06399999999996H253.11700000000002V328.71799999999996ZM257.5765 328.71799999999996 253.39600000000002 323.246 255.65050000000002 322.544 260.5555 328.71799999999996Z M271.85400000000004 328.71799999999996V326.53549999999996H275.08500000000004Q276.309 326.53549999999996 277.22925000000004 326.0247499999999Q278.14950000000005 325.51399999999995 278.66025 324.57574999999997Q279.17100000000005 323.6375 279.17100000000005 322.37299999999993Q279.17100000000005 321.12199999999996 278.65125 320.19499999999994Q278.1315 319.268 277.2135 318.75725Q276.2955 318.24649999999997 275.08500000000004 318.24649999999997H271.809V316.06399999999996H275.12550000000005Q276.52950000000004 316.06399999999996 277.72425000000004 316.53424999999993Q278.91900000000004 317.00449999999995 279.80775000000006 317.85724999999996Q280.6965 318.71 281.18925 319.86199999999997Q281.682 321.01399999999995 281.682 322.39099999999996Q281.682 323.75449999999995 281.18925 324.91324999999995Q280.6965 326.07199999999995 279.8145 326.92474999999996Q278.9325 327.7775 277.74 328.24775Q276.5475 328.71799999999996 275.16150000000005 328.71799999999996ZM270.1845 328.71799999999996V316.06399999999996H272.63700000000006V328.71799999999996Z M291.63050000000004 328.71799999999996V316.06399999999996H294.0830000000001V328.71799999999996Z M304.67050000000006 328.71799999999996V316.06399999999996H306.3805000000001L307.12300000000005 318.52099999999996V328.71799999999996ZM313.42300000000006 328.71799999999996 305.9080000000001 318.99799999999993 306.3805000000001 316.06399999999996 313.8955000000001 325.78399999999993ZM313.42300000000006 328.71799999999996 312.72550000000007 326.34649999999993V316.06399999999996H315.17800000000005V328.71799999999996Z M325.7565000000001 328.71799999999996V316.06399999999996H328.20900000000006V328.71799999999996ZM327.5520000000001 328.71799999999996V326.5535H334.5630000000001V328.71799999999996ZM327.5520000000001 323.30449999999996V321.212H333.9375000000001V323.30449999999996ZM327.5520000000001 318.22849999999994V316.06399999999996H334.46850000000006V318.22849999999994Z M346.3880000000001 323.43049999999994V321.527H349.3220000000001Q350.2220000000001 321.527 350.7170000000001 321.06575Q351.2120000000001 320.6045 351.2120000000001 319.79449999999997Q351.2120000000001 319.05199999999996 350.7237500000001 318.55699999999996Q350.2355000000001 318.06199999999995 349.3355000000001 318.06199999999995H346.3880000000001V316.06399999999996H349.5470000000001Q350.77100000000013 316.06399999999996 351.6980000000001 316.54324999999994Q352.6250000000001 317.0225 353.1402500000001 317.85274999999996Q353.6555000000001 318.68299999999994 353.6555000000001 319.75399999999996Q353.6555000000001 320.86549999999994 353.1380000000001 321.68899999999996Q352.6205000000001 322.5125 351.68450000000007 322.9715Q350.7485000000001 323.43049999999994 349.5020000000001 323.43049999999994ZM344.5925000000001 328.71799999999996V316.06399999999996H347.0450000000001V328.71799999999996ZM351.5045000000001 328.71799999999996 347.3240000000001 323.246 349.5785000000001 322.544 354.4835000000001 328.71799999999996Z M364.11250000000007 328.71799999999996V316.06399999999996H366.56500000000005V328.71799999999996ZM364.18450000000007 314.9525 363.2845000000001 313.841 365.86750000000006 311.03299999999996 367.3885000000001 312.86449999999996Z M376.2120000000001 328.71799999999996 381.3195000000001 316.06399999999996H383.3175000000001L388.3845000000001 328.71799999999996H385.7745000000001L381.85500000000013 318.34099999999995H382.7460000000001L378.7770000000001 328.71799999999996ZM378.9210000000001 326.35549999999995V324.3035H385.72050000000013V326.35549999999995Z" fill="#FFFFFF"/></g></defs></svg>
+      <svg class="emblema" viewBox="214 29 172 172"><use href="#jvLogo"/></svg>
+      <svg class="marca" viewBox="116 212 364 120"><use href="#jvLogo"/></svg>
+    </div>
+    <div class="saludo" id="saludo"></div>
+    <div class="reloj"><b id="hora">--:--</b><span id="fecha"></span></div>
+  </header>
+
+  <main>
+    <section class="card" id="tareas">
+      <div class="titulo">Por hacer <span class="n" id="nTareas">0</span></div>
+      <div class="lista" id="lista"></div>
+      <div class="mas" id="mas"></div>
+    </section>
+
+    <section class="der">
+      <div class="card hero">
+        <div>
+          <div class="label" id="lblMes">Ventas del mes</div>
+          <div class="monto" id="ventas">$0</div>
+          <div class="barra"><b id="barra"></b></div>
+          <div class="sub" id="subVentas"></div>
+        </div>
+        <div class="vs">
+          <div class="label" id="lblAnt">Mes pasado</div>
+          <div class="ant" id="ant">$0</div>
+          <div class="pct" id="pctAnt"></div>
+        </div>
+      </div>
+
+      <div class="tres">
+        <div class="card kpi"><div class="label">Chats hoy</div><div class="v" id="chats">0</div><div class="s" id="sChats"></div></div>
+        <div class="card kpi"><div class="label">Ads hoy</div><div class="v" id="gasto">$0</div><div class="s" id="sGasto"></div></div>
+        <div class="card kpi"><div class="label">Costo por chat</div><div class="v" id="cpc">$0</div><div class="s" id="sCpc"></div></div>
+      </div>
+
+      <div class="card aviso" id="aviso"><div class="ic">✓</div><div><h3></h3><p></p></div></div>
+    </section>
+  </main>
+
+  <footer><div class="tag">VAMOS</div><div id="frase"></div></footer>
+  <div class="sinred" id="sinred">Sin conexión · reintentando</div>
+  <div id="noche">
+    <div class="led" id="led">
+      <ul class="led-dias" id="ledDias"><li>LUN</li><li>MAR</li><li>MIÉ</li><li>JUE</li><li>VIE</li><li>SÁB</li><li>DOM</li></ul>
+      <div class="led-hora"><span id="ledH"></span><div class="led-puntos" id="ledPuntos"><i></i><i></i></div><span id="ledM"></span></div>
+      <div class="led-lado">
+        <div class="led-dato"><span id="ledHum"></span><small>%</small></div>
+        <div class="led-dato"><span id="ledTemp"></span><small>°C</small></div>
+      </div>
+    </div>
+    <div class="led-fecha" id="ledFecha"></div>
+  </div>
+</div>
+
+<script>
+/* ===== Configuración ===== */
+/* La clave NO va en el código: llega en la dirección (#k=...) y queda guardada en este aparato. */
+const API_BASE = 'https://script.google.com/macros/s/AKfycbyoOqcO7biMuhjNxY__G3O5sYOz_TMyqRDsKxX0hQwbq4BOqJcvw0tl7FU44zaFbM7AiA/exec';
+const _hash = new URLSearchParams(location.hash.slice(1));
+if (_hash.get('k')) { try { localStorage.setItem('jardival_k', _hash.get('k')); } catch(e){} }
+const API_KEY = window.__K || _hash.get('k') || (() => { try { return localStorage.getItem('jardival_k') || ''; } catch(e){ return ''; } })();
+const API_URL = window.__API || (API_KEY ? API_BASE : '');
+const CONSULTA_MS = 15 * 1000;          // revisa cambios cada 15 segundos
+const NOCHE_DESDE = 22, NOCHE_HASTA = 7;  // pantalla negra de 22:00 a 07:00
+const TZ = 'America/Santiago';
+
+/* Datos de muestra para ver el diseño sin conexión */
+const MUESTRA = {
+  metaMensual: 2000000,
+  mesAnterior: {mes:'2026-11', total:779490, trabajos:8},
+  tareas: [
+    {id:'1', texto:'Llamar al cliente de la parcela en Lampa', prioridad:'alta', vence:'2026-12-12'},
+    {id:'2', texto:'Comprar cadena nueva para la motosierra', prioridad:'media', vence:'2026-12-14'},
+    {id:'3', texto:'Grabar video de antes y después', prioridad:'baja', vence:''}
+  ],
+  ventas: [
+    {fecha:'2026-12-11', monto:25000, servicio:'Jardinería', comuna:'Maipú'},
+    {fecha:'2026-12-11', monto:50000, servicio:'Jardinería', comuna:'La Florida'},
+    {fecha:'2026-12-11', monto:70000, servicio:'Jardinería', comuna:'Maipú'}
+  ],
+  meta: {
+    dias: [{d:'2026-12-10', gasto:7994, chats:16},{d:'2026-12-11', gasto:10126, chats:10},{d:'2026-12-12', gasto:52, chats:1}],
+    diasMes: [{d:'2026-12-07', gasto:7501, chats:11},{d:'2026-12-08', gasto:5659, chats:7},{d:'2026-12-09', gasto:10225, chats:12},
+              {d:'2026-12-10', gasto:7994, chats:16},{d:'2026-12-11', gasto:10126, chats:10},{d:'2026-12-12', gasto:52, chats:1}],
+    anuncios: [
+      {nombre:'M-A · Tu patio está así', conjunto:'Maleza', gasto:23264, freq:1.41, ctr:1.98},
+      {nombre:'T1 · Árbol grande', conjunto:'Tala y poda', gasto:14032, freq:1.31, ctr:2.04},
+      {nombre:'P1 · Pasto largo', conjunto:'Pasto', gasto:3533, freq:1.14, ctr:1.34}
+    ]
+  }
+};
+
+/* ===== Utilidades ===== */
+const $ = id => document.getElementById(id);
+const clp = n => '$' + Math.round(n).toLocaleString('es-CL');
+const num = n => Math.round(n).toLocaleString('es-CL');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hoyISO = () => new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date());
+const horaCL = () => +new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',hour12:false}).format(new Date()) % 24;
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const nombreMes = ym => MESES[+ym.slice(5,7)-1];
+
+function contar(el, hasta, fmt){
+  const desde = el._v ?? 0; el._v = hasta;
+  if (desde === hasta) { el.textContent = fmt(hasta); return; }
+  const t0 = performance.now(), ms = 1500;
+  const paso = t => { const k = Math.min(1,(t-t0)/ms), e = 1-Math.pow(1-k,3);
+    el.textContent = fmt(desde + (hasta-desde)*e); if (k<1) requestAnimationFrame(paso); };
+  requestAnimationFrame(paso);
+}
+
+function ajustar(){ const s = Math.min(innerWidth/1920, innerHeight/1080), st = $('stage');
+  st.style.transform = `scale(${s})`; st.style.left = (innerWidth-1920*s)/2+'px'; st.style.top = (innerHeight-1080*s)/2+'px'; }
+addEventListener('resize', ajustar); ajustar();
+
+/* ===== Reloj, saludo y modo noche ===== */
+function reloj(){
+  const d = new Date(), h = horaCL();
+  const hhmm = d.toLocaleTimeString('es-CL',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false});
+  $('hora').textContent = hhmm;
+  $('fecha').textContent = d.toLocaleDateString('es-CL',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'});
+  $('saludo').innerHTML = (h < 12 ? 'Buenos días' : h < 20 ? 'Buenas tardes' : 'Buenas noches') + ', <b>Nico</b>';
+  const noche = h >= NOCHE_DESDE || h < NOCHE_HASTA;
+  $('noche').classList.toggle('on', noche); document.documentElement.style.background = document.body.style.background = noche ? '#000' : '';
+  if (noche) relojLed(d, hhmm);
+}
+
+/* ===== Reloj LED de 7 segmentos ===== */
+const SEG = {a:'8,6 13,1 47,1 52,6 47,11 13,11', g:'8,50 13,45 47,45 52,50 47,55 13,55', d:'8,94 13,89 47,89 52,94 47,99 13,99',
+  f:'6,8 11,13 11,43 6,48 1,43 1,13', b:'54,8 59,13 59,43 54,48 49,43 49,13', e:'6,52 11,57 11,87 6,92 1,87 1,57', c:'54,52 59,57 59,87 54,92 49,87 49,57'};
+const DIG = ['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'];
+const digito = n => `<svg viewBox="0 0 60 100">${Object.keys(SEG).map(s =>
+  `<polygon points="${SEG[s]}" class="${n !== '' && DIG[n].includes(s) ? 'seg-on' : 'seg-off'}"/>`).join('')}</svg>`;
+const digitos = txt => [...String(txt)].map(c => digito(c === ' ' ? '' : +c)).join('');
+let ledMin = '';
+function relojLed(d, hhmm){
+  $('ledPuntos').classList.toggle('off', d.getSeconds() % 2 === 1);   // los dos puntos parpadean
+  if (hhmm === ledMin) return; ledMin = hhmm;
+  const [hh, mm] = hhmm.split(':'); $('ledH').innerHTML = digitos(hh); $('ledM').innerHTML = digitos(mm);
+  const dia = (new Date(d.toLocaleString('en-US',{timeZone:TZ})).getDay() + 6) % 7;   // 0 = lunes
+  [...$('ledDias').children].forEach((li,i) => li.classList.toggle('hoy', i === dia));
+  $('ledFecha').textContent = d.toLocaleDateString('es-CL',{timeZone:TZ,day:'numeric',month:'long',year:'numeric'});
+  $('led').style.transform = `translate(${Math.round(Math.random()*40-20)}px, ${Math.round(Math.random()*30-15)}px)`; // se mueve un poco para no marcar la tele
+  pintarClima();
+}
+
+/* Temperatura y humedad de Santiago (Open-Meteo, gratis, sin clave). Se actualiza cada 15 min. */
+let clima = null, climaT = 0;
+async function cargarClima(){
+  try { const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=-33.45&longitude=-70.66&current=temperature_2m,relative_humidity_2m&timezone=America%2FSantiago');
+    const j = await r.json(); clima = {t: Math.round(j.current.temperature_2m), h: Math.round(j.current.relative_humidity_2m)}; climaT = Date.now(); pintarClima(); }
+  catch(e){ /* sin clima: se muestran guiones */ }
+}
+function pintarClima(){
+  if (!clima || Date.now() - climaT > 15*60*1000) cargarClima();
+  const dos = n => (n == null ? '  ' : String(Math.max(0, Math.min(99, n))).padStart(2, ' '));
+  $('ledTemp').innerHTML = digitos(dos(clima && clima.t)); $('ledHum').innerHTML = digitos(dos(clima && clima.h));
+}
+setInterval(reloj, 1000); reloj();
+
+/* ===== Cálculos ===== */
+function agrupar(ads){
+  const m = {};
+  (ads||[]).forEach(a => { const x = m[a.nombre] || (m[a.nombre] = {nombre:a.nombre, conjunto:a.conjunto, gasto:0, fw:0, cw:0});
+    x.gasto += a.gasto; x.fw += a.freq*a.gasto; x.cw += a.ctr*a.gasto; });
+  return Object.values(m).map(x => ({nombre:x.nombre, conjunto:x.conjunto, gasto:x.gasto,
+    freq: x.gasto ? x.fw/x.gasto : 0, ctr: x.gasto ? x.cw/x.gasto : 0}));
+}
+function calcular(D){
+  const hoy = hoyISO(), mes = hoy.slice(0,7);
+  const v = (D.ventas||[]).filter(x => String(x.fecha).startsWith(mes));
+  const ventas = v.reduce((a,x)=>a+(+x.monto||0),0);
+  const dias = D.meta.diasMes || D.meta.dias || [];
+  const dHoy = dias.find(x=>x.d===hoy) || {gasto:0,chats:0};
+  const dAyer = dias.filter(x=>x.d<hoy).slice(-1)[0] || {gasto:0,chats:0};
+  const gastoMes = dias.filter(x=>x.d.startsWith(mes)).reduce((a,x)=>a+x.gasto,0);
+  const chatsMes = dias.filter(x=>x.d.startsWith(mes)).reduce((a,x)=>a+x.chats,0);
+  const diaMes = +hoy.slice(8,10), diasMes = new Date(+hoy.slice(0,4), +hoy.slice(5,7), 0).getDate();
+  const ant = D.mesAnterior || {total:0, trabajos:0, mes:''};
+  return { hoy, mes, ventas, trabajos:v.length, ticket: v.length ? ventas/v.length : 0, dHoy, dAyer, gastoMes, chatsMes,
+    cpcMes: chatsMes ? gastoMes/chatsMes : 0, ant, meta: +D.metaMensual || 0,
+    ritmo: diaMes ? ventas/diaMes*diasMes : 0, diasRestantes: diasMes - diaMes, ads: agrupar(D.meta.anuncios) };
+}
+
+/* ===== Pintar ===== */
+let vistos = null;
+function pintar(D){
+  const C = calcular(D);
+
+  // Tareas (las nuevas brillan al aparecer)
+  const orden = {alta:0, media:1, baja:2};
+  const t = (D.tareas||[]).filter(x=>!x.hecha)
+    .sort((a,b)=>(orden[a.prioridad]??3)-(orden[b.prioridad]??3) || (a.vence||'9').localeCompare(b.vence||'9'));
+  const MAX = 6;
+  $('lista').innerHTML = t.slice(0,MAX).map(x => {
+    const est = !x.vence ? '' : x.vence < C.hoy ? 'atrasada' : x.vence === C.hoy ? 'hoy' : '';
+    const lbl = !x.vence ? '' : est === 'atrasada' ? 'Atrasada' : est === 'hoy' ? 'Hoy' :
+      new Date(x.vence+'T12:00:00').toLocaleDateString('es-CL',{weekday:'short',day:'numeric'});
+    const nueva = vistos && !vistos.has(x.id) ? 'nueva' : '';
+    return `<div class="tarea ${x.prioridad||''} ${est} ${nueva}"><i></i><p>${esc(x.texto)}</p><em>${lbl}</em></div>`;
+  }).join('') || '<div class="vacio">Nada pendiente.<br>Sal a vender.</div>';
+  vistos = new Set(t.map(x=>x.id));
+  $('mas').textContent = t.length > MAX ? `+ ${t.length-MAX} más` : '';
+  $('nTareas').textContent = t.length; $('nTareas').classList.toggle('cero', !t.length);
+
+  // Ventas
+  $('lblMes').textContent = 'Ventas de ' + nombreMes(C.mes);
+  contar($('ventas'), C.ventas, clp);
+  const pct = C.meta ? Math.min(100, C.ventas/C.meta*100) : 0;
+  setTimeout(()=> $('barra').style.width = pct+'%', 100);
+  $('subVentas').innerHTML = `<b>${C.trabajos}</b> trabajos · ticket <b>${clp(C.ticket)}</b> · <b>${pct.toFixed(0)}%</b> de la meta`;
+  $('lblAnt').textContent = C.ant.mes ? 'Total ' + nombreMes(C.ant.mes) : 'Mes pasado';
+  $('ant').textContent = clp(C.ant.total);
+  const pAnt = C.ant.total ? C.ventas/C.ant.total*100 : 0;
+  $('pctAnt').textContent = !C.ant.total ? '' : pAnt >= 100 ? `¡Superado! ${pAnt.toFixed(0)}%` : `Vas en el ${pAnt.toFixed(0)}%`;
+  $('pctAnt').className = 'pct' + (pAnt >= 100 ? ' ok' : '');
+
+  // Anuncios
+  contar($('chats'), C.dHoy.chats, num);
+  const dc = C.dHoy.chats - C.dAyer.chats;
+  $('sChats').innerHTML = `ayer <b>${C.dAyer.chats}</b> · mes <b>${num(C.chatsMes)}</b>`;
+  contar($('gasto'), C.dHoy.gasto, clp);
+  $('sGasto').innerHTML = `mes <b>${clp(C.gastoMes)}</b>`;
+  const cpcHoy = C.dHoy.chats ? C.dHoy.gasto/C.dHoy.chats : C.cpcMes;
+  contar($('cpc'), cpcHoy, clp);
+  $('sCpc').innerHTML = `mes <b>${clp(C.cpcMes)}</b>`;
+
+  AVISOS = avisos(C); FRASES_ACT = frases(C);
+}
+
+/* ===== Avisos (rotan cada 10 s) ===== */
+let AVISOS = [], ai = 0;
+function avisos(C){
+  const a = [], ads = C.ads.filter(x=>x.gasto>1000);
+  ads.filter(x=>x.freq>=2.5 || (x.freq>=1.8 && x.ctr<1)).forEach(x =>
+    a.push({t:'bad', ic:'!', h:`Se está cansando: ${x.nombre}`, p:`La gente ya lo vio mucho (frecuencia ${x.freq.toFixed(1)}). Cambia el video o la foto.`}));
+  if (C.dHoy.gasto < 500 && horaCL() >= 11) a.push({t:'warn', ic:'⏸', h:'Los anuncios están casi parados hoy', p:`Llevas ${clp(C.dHoy.gasto)}. Revisa que estén activos.`});
+  const mejor = [...ads].sort((x,y)=>y.ctr-x.ctr)[0];
+  if (mejor) a.push({t:'ok', ic:'▲', h:`El mejor anuncio: ${mejor.nombre}`, p:`${mejor.ctr.toFixed(1)}% de la gente que lo ve hace clic. Dale más presupuesto.`});
+  if (C.ant.total && C.ventas < C.ant.total) a.push({t:'warn', ic:'◎', h:`Te faltan ${clp(C.ant.total-C.ventas)} para igualar ${nombreMes(C.ant.mes)}`,
+    p: C.ticket ? `Son unos ${Math.ceil((C.ant.total-C.ventas)/C.ticket)} trabajos en ${C.diasRestantes} días.` : `Quedan ${C.diasRestantes} días.`});
+  if (C.ritmo) a.push({t: C.ritmo >= C.ant.total ? 'ok' : 'warn', ic:'→', h:`A este ritmo cierras ${nombreMes(C.mes)} en ${clp(C.ritmo)}`, p:'Cada trabajo que cierres hoy sube esta cifra.'});
+  if (!a.length) a.push({t:'ok', ic:'✓', h:'Todo en orden', p:'Sigue empujando.'});
+  return a;
+}
+function rotarAviso(){
+  if (!AVISOS.length) return; const x = AVISOS[ai++ % AVISOS.length], el = $('aviso');
+  el.className = 'card aviso fade ' + x.t; el.innerHTML = `<div class="ic">${x.ic}</div><div><h3>${esc(x.h)}</h3><p>${esc(x.p)}</p></div>`;
+}
+setInterval(rotarAviso, 10000);
+
+/* ===== Frases de choque (rotan cada 20 s) ===== */
+const FRASES = [
+  'Dale, <span class="l">pendejo</span>. Tú puedes más.',
+  'Nadie va a cortar <span class="l">ese pasto</span> por ti.',
+  'El mes no se gana <span class="r">solo</span>. Muévete.',
+  'Cada chat es <span class="l">plata</span>. Contesta rápido.',
+  'Los que ganan <span class="r">no descansan</span> en diciembre.',
+  'Hoy es buen día para <span class="l">soltar ads</span>.',
+  'Menos excusas. <span class="l">Más cotizaciones.</span>',
+  'Tu competencia duerme. <span class="l">Tú no.</span>',
+  'Cobra lo que vales. <span class="o">No regales tu pega.</span>',
+  'Si fuera fácil, <span class="r">todos lo harían</span>.'
+];
+let FRASES_ACT = FRASES.slice(), fi = 0;
+function frases(C){
+  const m = FRASES.slice();
+  if (C.ant.total && C.ventas < C.ant.total) m.push(`${nombreMes(C.ant.mes)[0].toUpperCase()+nombreMes(C.ant.mes).slice(1)} fueron <span class="o">${clp(C.ant.total)}</span>. Supéralo.`);
+  if (C.ant.total && C.ventas >= C.ant.total) m.push(`Ya superaste ${nombreMes(C.ant.mes)}. <span class="l">Ahora dóblalo.</span>`);
+  if (C.dHoy.chats > C.dAyer.chats) m.push(`Hoy van <span class="l">${C.dHoy.chats} chats</span>. Más que ayer.`);
+  return m.sort(()=>Math.random()-.5);
+}
+function rotarFrase(){ const el = $('frase'); el.classList.remove('fade'); void el.offsetWidth;
+  el.innerHTML = FRASES_ACT[fi++ % FRASES_ACT.length]; el.classList.add('fade'); }
+setInterval(rotarFrase, 20000);
+
+/* ===== Datos: consulta cada 15 s y solo repinta si algo cambió ===== */
+let ultimo = '';
+async function cargar(){
+  let txt;
+  if (!API_URL) { if (location.protocol !== 'file:') { $('sinred').textContent = 'Falta la clave en la dirección'; $('sinred').style.display = 'block'; return; }
+    txt = JSON.stringify(MUESTRA); }   // datos de ejemplo solo al abrir el archivo en el computador
+  else {
+    try { const r = await fetch(API_URL + '?p=data&k=' + encodeURIComponent(API_KEY) + '&t=' + Date.now()); txt = await r.text(); JSON.parse(txt);
+      $('sinred').style.display = 'none'; }
+    catch(e){ $('sinred').style.display = 'block'; return; }
+  }
+  if (txt !== ultimo) { ultimo = txt; pintar(JSON.parse(txt)); }
+}
+cargar().then(()=>{ rotarAviso(); rotarFrase(); });
+setInterval(cargar, CONSULTA_MS);
+setInterval(()=>{ if (ultimo) pintar(JSON.parse(ultimo)); }, 5*60*1000); // repinta fechas ("Hoy", "Atrasada") aunque no cambien los datos
+</script>
+</body>
+</html>
