@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06080B">
+<title>Jardival · Anotar</title>
+<style>
+  :root{--bg:#06080B;--panel:#0C1117;--line:#1B2430;--txt:#E8ECEF;--dim:#7D8A99;--up:#00E676;--down:#FF3B3B;--gold:#FFB000;--cyan:#3DD9FF;
+    --mono:ui-monospace,Consolas,monospace;--sans:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:var(--bg);color:var(--txt);font-family:var(--sans);min-height:100vh;padding:16px 16px 90px}
+  h1{font:900 24px var(--sans);letter-spacing:4px}
+  h1 span{color:var(--up)}
+  .sub{font:700 11px var(--mono);letter-spacing:3px;color:var(--gold);margin:4px 0 18px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+  .tabs button{padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--dim);font:800 15px var(--sans)}
+  .tabs button.on{background:var(--up);color:#06080B;border-color:var(--up)}
+  section{display:none} section.on{display:block}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  label{display:block;font:800 11px var(--mono);letter-spacing:2px;color:var(--dim);margin:12px 0 6px}
+  label:first-child{margin-top:0}
+  input,textarea{width:100%;padding:14px;border-radius:10px;border:1px solid var(--line);background:#080C10;color:var(--txt);font:600 17px var(--sans)}
+  textarea{min-height:80px;resize:vertical}
+  input:focus,textarea:focus{outline:2px solid var(--up);border-color:transparent}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips button{padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:#080C10;color:var(--txt);font:700 15px var(--sans)}
+  .chips button.on{border-color:var(--up);color:var(--up);background:rgba(0,230,118,.1)}
+  .chips.prio button[data-v=alta].on{border-color:var(--down);color:var(--down);background:rgba(255,59,59,.1)}
+  .chips.prio button[data-v=media].on{border-color:var(--gold);color:var(--gold);background:rgba(255,176,0,.1)}
+  .go{width:100%;margin-top:16px;padding:16px;border:0;border-radius:12px;background:var(--up);color:#06080B;font:900 18px var(--sans);letter-spacing:1px}
+  .go:disabled{opacity:.5}
+  .list{display:flex;flex-direction:column;gap:10px}
+  .item{display:grid;grid-template-columns:6px 1fr auto;gap:12px;align-items:center;background:#080C10;border:1px solid var(--line);border-radius:10px;padding:12px 12px 12px 0}
+  .item i{align-self:stretch;border-radius:10px 0 0 10px;background:var(--cyan)}
+  .item.alta i{background:var(--down)} .item.media i{background:var(--gold)}
+  .item p{font:600 16px/1.3 var(--sans)} .item small{display:block;color:var(--dim);font:600 12px var(--mono);margin-top:3px}
+  .item button{width:44px;height:44px;border-radius:10px;border:1px solid var(--up);background:transparent;color:var(--up);font:900 20px var(--sans)}
+  .item button.del{border-color:var(--line);color:var(--dim)}
+  .toast{position:fixed;left:16px;right:16px;bottom:20px;padding:16px;border-radius:12px;background:var(--up);color:#06080B;font:800 16px var(--sans);text-align:center;transform:translateY(150%);transition:transform .3s}
+  .toast.show{transform:none} .toast.err{background:var(--down);color:#fff}
+  .empty{color:var(--dim);font:600 14px var(--sans);text-align:center;padding:10px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+</head>
+<body>
+  <h1>JARDI<span>VAL</span></h1>
+  <div class="sub">ANOTAR · SE VE EN LA TELE</div>
+
+  <div class="tabs">
+    <button class="on" data-t="tarea">Tarea</button>
+    <button data-t="venta">Venta</button>
+    <button data-t="meta">Meta</button>
+  </div>
+
+  <!-- TAREA -->
+  <section id="tarea" class="on">
+    <div class="card">
+      <label>QUÉ HAY QUE HACER</label>
+      <textarea id="tTexto" placeholder="Ej: Llamar al de la parcela en Lampa"></textarea>
+      <label>PRIORIDAD</label>
+      <div class="chips prio" id="tPrio">
+        <button data-v="alta">Alta</button><button data-v="media" class="on">Media</button><button data-v="baja">Baja</button>
+      </div>
+      <label>PARA CUÁNDO (OPCIONAL)</label>
+      <input type="date" id="tVence">
+      <button class="go" id="tGo">AGREGAR TAREA</button>
+    </div>
+    <div class="card">
+      <label>PENDIENTES</label>
+      <div class="list" id="tList"><div class="empty">Cargando…</div></div>
+    </div>
+  </section>
+
+  <!-- VENTA -->
+  <section id="venta">
+    <div class="card">
+      <label>MONTO COBRADO ($)</label>
+      <input type="number" inputmode="numeric" id="vMonto" placeholder="Ej: 45000">
+      <label>SERVICIO</label>
+      <div class="chips" id="vServ">
+        <button class="on">Pasto</button><button>Maleza</button><button>Poda</button><button>Tala</button><button>Cerco</button><button>Parcela</button><button>Otro</button>
+      </div>
+      <label>COMUNA</label>
+      <input id="vComuna" list="comunas" placeholder="Ej: Maipú">
+      <datalist id="comunas">
+        <option>Maipú</option><option>Pudahuel</option><option>Cerrillos</option><option>Padre Hurtado</option><option>Estación Central</option>
+        <option>Peñaflor</option><option>Lo Prado</option><option>Quinta Normal</option><option>Santiago</option><option>Lampa</option>
+        <option>Colina</option><option>Talagante</option><option>Calera de Tango</option><option>San Bernardo</option><option>Las Condes</option>
+      </datalist>
+      <div class="row">
+        <div><label>FECHA</label><input type="date" id="vFecha"></div>
+        <div><label>CLIENTE (OPCIONAL)</label><input id="vCliente" placeholder="Nombre"></div>
+      </div>
+      <button class="go" id="vGo">REGISTRAR VENTA</button>
+    </div>
+    <div class="card">
+      <label>ÚLTIMAS VENTAS</label>
+      <div class="list" id="vList"><div class="empty">Cargando…</div></div>
+    </div>
+  </section>
+
+  <!-- META MENSUAL -->
+  <section id="meta">
+    <div class="card">
+      <label>META DE VENTAS DEL MES ($)</label>
+      <input type="number" inputmode="numeric" id="mMeta" placeholder="Ej: 2000000">
+      <button class="go" id="mGo">GUARDAR META</button>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+/* La clave NO va en el código: llega en la dirección (#k=...) y queda guardada en este aparato. */
+const API_BASE = 'https://script.google.com/macros/s/AKfycbyoOqcO7biMuhjNxY__G3O5sYOz_TMyqRDsKxX0hQwbq4BOqJcvw0tl7FU44zaFbM7AiA/exec';
+const _hash = new URLSearchParams(location.hash.slice(1));
+if (_hash.get('k')) { try { localStorage.setItem('jardival_k', _hash.get('k')); } catch(e){} }
+const API_KEY = window.__K || _hash.get('k') || (() => { try { return localStorage.getItem('jardival_k') || ''; } catch(e){ return ''; } })();
+const API_URL = window.__API || (API_KEY ? API_BASE : '');
+const $ = id => document.getElementById(id);
+const clp = n => '$' + Math.round(n).toLocaleString('es-CL');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hoy = () => new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santiago'}).format(new Date());
+$('vFecha').value = hoy();
+
+function toast(t, err){ const e=$('toast'); e.textContent=t; e.className='toast show'+(err?' err':''); setTimeout(()=>e.className='toast',2200); }
+
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on', x===b));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on', s.id===b.dataset.t));
+});
+document.querySelectorAll('.chips').forEach(g => g.onclick = e => {
+  if (e.target.tagName !== 'BUTTON') return;
+  g.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===e.target));
+});
+const chip = id => $(id).querySelector('.on');
+
+async function api(body){
+  if (!API_URL) throw new Error('Falta conectar la planilla');
+  const r = await fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({...body, k: API_KEY})});
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Error'); return j;
+}
+async function cargar(){
+  if (!API_URL) { $('tList').innerHTML = $('vList').innerHTML = '<div class="empty">Sin conexión todavía</div>'; return; }
+  const r = await fetch(API_URL + '?p=data&k=' + encodeURIComponent(API_KEY) + '&t=' + Date.now()); const D = await r.json();
+  const t = D.tareas.filter(x=>!x.hecha);
+  $('tList').innerHTML = t.map(x=>`<div class="item ${x.prioridad}"><i></i><div><p>${esc(x.texto)}</p><small>${x.vence||'sin fecha'}</small></div><button data-id="${x.id}" title="Hecha">✓</button></div>`).join('') || '<div class="empty">Nada pendiente</div>';
+  $('tList').querySelectorAll('button').forEach(b => b.onclick = async () => { b.disabled = true;
+    try { await api({accion:'hecha', id:b.dataset.id}); toast('Tarea lista. Una menos.'); cargar(); } catch(e){ toast(e.message,1); b.disabled=false; } });
+  $('vList').innerHTML = D.ventas.slice(-8).reverse().map(v=>`<div class="item"><i style="background:var(--up)"></i><div><p>${clp(v.monto)} · ${esc(v.servicio)}</p><small>${v.fecha} · ${esc(v.comuna)}${v.cliente?' · '+esc(v.cliente):''}</small></div><span></span></div>`).join('') || '<div class="empty">Sin ventas este mes</div>';
+  if (D.metaMensual) $('mMeta').placeholder = 'Actual: ' + clp(D.metaMensual);
+}
+
+$('tGo').onclick = async () => {
+  const texto = $('tTexto').value.trim(); if (!texto) return toast('Escribe la tarea', 1);
+  $('tGo').disabled = true;
+  try { await api({accion:'tarea', texto, prioridad: chip('tPrio').dataset.v, vence: $('tVence').value}); $('tTexto').value=''; $('tVence').value=''; toast('Agregada. Ya sale en la tele.'); cargar(); }
+  catch(e){ toast(e.message, 1); } $('tGo').disabled = false;
+};
+$('vGo').onclick = async () => {
+  const monto = +$('vMonto').value, comuna = $('vComuna').value.trim();
+  if (!monto) return toast('Pon el monto', 1); if (!comuna) return toast('Pon la comuna', 1);
+  $('vGo').disabled = true;
+  try { await api({accion:'venta', monto, comuna, servicio: chip('vServ').textContent, fecha: $('vFecha').value, cliente: $('vCliente').value.trim()});
+    $('vMonto').value=''; $('vComuna').value=''; $('vCliente').value=''; toast('Venta registrada. ¡Eso!'); cargar(); }
+  catch(e){ toast(e.message, 1); } $('vGo').disabled = false;
+};
+$('mGo').onclick = async () => {
+  const meta = +$('mMeta').value; if (!meta) return toast('Pon la meta', 1);
+  try { await api({accion:'meta', valor: meta}); $('mMeta').value=''; toast('Meta guardada. A romperla.'); cargar(); } catch(e){ toast(e.message, 1); }
+};
+cargar().catch(()=>toast('No pude cargar los datos', 1));
+</script>
+</body>
+</html>
