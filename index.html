@@ -16,7 +16,7 @@
     font-family:'Inter',system-ui,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums}
   /* Escenario fijo 1920x1080 que se escala a la tele */
   #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;
-    display:grid;grid-template-rows:120px 1fr 165px;background:var(--bg)}
+    display:grid;grid-template-rows:120px 1fr 175px;background:var(--bg)}
 
   /* Encabezado */
   header{display:flex;align-items:center;justify-content:space-between;padding:0 48px;border-bottom:2px solid var(--borde)}
@@ -36,24 +36,27 @@
   .titulo .n{background:var(--rojo);color:#fff;border-radius:999px;font-size:26px;padding:4px 18px;letter-spacing:0}
   .titulo .n.cero{background:var(--verde)}
 
-  /* Columna izquierda: tareas arriba, anuncios abajo */
-  .izq{display:grid;grid-template-rows:1fr auto;gap:24px;min-height:0}
+  /* Columna izquierda: solo tareas */
+  .izq{display:grid;grid-template-rows:1fr;min-height:0}
   .izq .card{padding:22px 30px}
   .izq .titulo{margin-bottom:14px}
 
-  /* Anuncios activos: nombre + una palabra de estado */
-  .ads{display:flex;flex-direction:column;gap:8px}
-  .ad{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;background:#1B2D22;border-radius:14px;padding:6px 12px 6px 20px;min-width:0}
-  .ad > div{min-width:0}
-  .ad b{display:block;font-size:29px;font-weight:800;line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ad small{display:block;font-size:21px;font-weight:600;color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ad em{font-style:normal;font-size:23px;font-weight:900;letter-spacing:1px;padding:7px 14px;border-radius:10px;min-width:190px;text-align:center}
-  .ad.bien em{background:rgba(139,209,58,.18);color:var(--lima)}
-  .ad.regular em{background:rgba(255,194,61,.16);color:var(--oro)}
-  .ad.empeora em{background:rgba(255,138,61,.18);color:#FF8A3D}
-  .ad.pausar em{background:var(--rojo);color:#fff}
+  /* Franja de abajo, fija: anuncios activos con su estado */
+  .pie-tit{flex:none;width:190px}
+  .pie-tit b{display:block;font-size:30px;font-weight:900;letter-spacing:2px;color:var(--suave)}
+  .pie-tit span{display:block;font-size:24px;font-weight:700;color:var(--suave);margin-top:6px}
+  .ads{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;min-width:0}
+  .ad{background:var(--card);border:2px solid var(--borde);border-left:10px solid var(--suave);border-radius:18px;padding:14px 22px;min-width:0}
+  .ad .fila{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0}
+  .ad b{font-size:34px;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .ad small{display:block;font-size:24px;font-weight:600;color:var(--suave);margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ad em{flex:none;font-style:normal;font-size:24px;font-weight:900;letter-spacing:1px;padding:7px 16px;border-radius:10px}
+  .ad.bien{border-left-color:var(--lima)}     .ad.bien em{background:rgba(139,209,58,.18);color:var(--lima)}
+  .ad.regular{border-left-color:var(--oro)}   .ad.regular em{background:rgba(255,194,61,.16);color:var(--oro)}
+  .ad.empeora{border-left-color:#FF8A3D}      .ad.empeora em{background:rgba(255,138,61,.18);color:#FF8A3D}
+  .ad.pausar{border-left-color:var(--rojo)}   .ad.pausar em{background:var(--rojo);color:#fff}
   .ad.nuevo em{background:rgba(255,255,255,.08);color:var(--suave)}
-  .titulo .act{font-size:22px;letter-spacing:1px;color:var(--suave)}
+  .sin-ads{font-size:34px;font-weight:800;color:var(--suave);align-self:center}
 
   /* Tareas */
   #tareas{display:flex;flex-direction:column;min-height:0;overflow:hidden}
@@ -104,12 +107,8 @@
   .fade{animation:fade .8s ease}
   @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
-  /* Frase */
-  footer{display:flex;align-items:center;padding:0 48px;gap:36px;background:#0A110D;border-top:2px solid var(--borde)}
-  footer .tag{flex:none;font-size:24px;font-weight:900;letter-spacing:3px;color:var(--bg);background:var(--lima);
-    padding:12px 20px;border-radius:12px}
-  #frase{font-size:76px;font-weight:900;line-height:1.05;letter-spacing:-1px}
-  #frase .l{color:var(--lima)} #frase .r{color:var(--rojo)} #frase .o{color:var(--oro)}
+  /* Franja de anuncios */
+  footer{display:flex;align-items:center;padding:0 48px;gap:28px;background:#0A110D;border-top:2px solid var(--borde)}
 
   /* Modo noche */
   #noche{position:absolute;inset:0;background:#000;display:none;z-index:9;align-items:center;justify-content:center}
@@ -164,10 +163,6 @@
         <div class="lista" id="lista"></div>
         <div class="mas" id="mas"></div>
       </div>
-      <div class="card" id="anuncios">
-        <div class="titulo">Anuncios activos <span class="act" id="actAds"></span></div>
-        <div class="ads" id="ads"></div>
-      </div>
     </section>
 
     <section class="der">
@@ -195,7 +190,7 @@
     </section>
   </main>
 
-  <footer><div class="tag">VAMOS</div><div id="frase"></div></footer>
+  <footer><div class="pie-tit"><b>ANUNCIOS</b><span id="actAds"></span></div><div class="ads" id="ads"></div></footer>
   <div class="sinred" id="sinred">Sin conexión · reintentando</div>
   <div id="noche">
     <div class="led" id="led">
@@ -219,7 +214,7 @@ if (_hash.get('k')) { try { localStorage.setItem('jardival_k', _hash.get('k')); 
 const API_KEY = window.__K || _hash.get('k') || (() => { try { return localStorage.getItem('jardival_k') || ''; } catch(e){ return ''; } })();
 const API_URL = window.__API || (API_KEY ? API_BASE : '');
 const CONSULTA_MS = 15 * 1000;          // revisa cambios cada 15 segundos
-const MODO_NOCHE = false;                 // APAGADO por ahora (Nico avisa cuando activarlo): true = reloj tenue de 22:00 a 07:00
+const MODO_NOCHE = true;                  // reloj tenue de 22:00 a 07:00
 const NOCHE_DESDE = 22, NOCHE_HASTA = 7;
 const TZ = 'America/Santiago';
 
@@ -397,9 +392,9 @@ function pintar(D){
   vistos = new Set(t.map(x=>x.id));
   const MAXAD = 3;   // anuncios a la vista (se pintan antes de medir cuántas tareas caben)
   $('ads').innerHTML = C.ads.slice(0,MAXAD).map(a =>
-    `<div class="ad ${a.est.c}"><div><b>${esc(a.nombre)}</b><small>${esc(a.est.p)}</small></div><em>${a.est.t}</em></div>`).join('')
-    || '<div class="vacio" style="font-size:32px;padding:10px 0">No hay anuncios activos</div>';
-  $('actAds').textContent = C.ads.length > MAXAD ? `${C.ads.length} activos · + ${C.ads.length-MAXAD} más` : C.ads.length ? `${C.ads.length} ${C.ads.length === 1 ? 'activo' : 'activos'}` : '';
+    `<div class="ad ${a.est.c}"><div class="fila"><b>${esc(a.nombre)}</b><em>${a.est.t}</em></div><small>${esc(a.est.p)}</small></div>`).join('')
+    || '<div class="sin-ads">No hay anuncios encendidos</div>';
+  $('actAds').textContent = C.ads.length > MAXAD ? `${C.ads.length} activos · se ven ${MAXAD}` : C.ads.length ? `${C.ads.length} ${C.ads.length === 1 ? 'activo' : 'activos'}` : '';
   const tope = $('tareas').clientHeight - 50; let ocultas = Math.max(0, t.length - MAX);
   [...$('lista').children].reverse().forEach(el => { if ($('lista').children.length > 1 && el.offsetTop + el.offsetHeight > tope) { el.remove(); ocultas++; } });
   $('mas').textContent = ocultas ? `+ ${ocultas} más` : '';
@@ -427,7 +422,7 @@ function pintar(D){
   contar($('cpc'), cpcHoy, clp);
   $('sCpc').innerHTML = `mes <b>${clp(C.cpcMes)}</b>`;
 
-  AVISOS = avisos(C); FRASES_ACT = frases(C);
+  AVISOS = avisos(C);
 }
 
 /* ===== Avisos (rotan cada 10 s) ===== */
@@ -453,30 +448,7 @@ function rotarAviso(){
 }
 setInterval(rotarAviso, 10000);
 
-/* ===== Frases de choque (rotan cada 20 s) ===== */
-const FRASES = [
-  'Dale, <span class="l">pendejo</span>. Tú puedes más.',
-  'Nadie va a cortar <span class="l">ese pasto</span> por ti.',
-  'El mes no se gana <span class="r">solo</span>. Muévete.',
-  'Cada chat es <span class="l">plata</span>. Contesta rápido.',
-  'Los que ganan <span class="r">no descansan</span> en diciembre.',
-  'Hoy es buen día para <span class="l">soltar ads</span>.',
-  'Menos excusas. <span class="l">Más cotizaciones.</span>',
-  'Tu competencia duerme. <span class="l">Tú no.</span>',
-  'Cobra lo que vales. <span class="o">No regales tu pega.</span>',
-  'Si fuera fácil, <span class="r">todos lo harían</span>.'
-];
-let FRASES_ACT = FRASES.slice(), fi = 0;
-function frases(C){
-  const m = FRASES.slice();
-  if (C.ant.total && C.ventas < C.ant.total) m.push(`${nombreMes(C.ant.mes)[0].toUpperCase()+nombreMes(C.ant.mes).slice(1)} fueron <span class="o">${clp(C.ant.total)}</span>. Supéralo.`);
-  if (C.ant.total && C.ventas >= C.ant.total) m.push(`Ya superaste ${nombreMes(C.ant.mes)}. <span class="l">Ahora dóblalo.</span>`);
-  if (C.dHoy.chats > C.dAyer.chats) m.push(`Hoy van <span class="l">${C.dHoy.chats} chats</span>. Más que ayer.`);
-  return m.sort(()=>Math.random()-.5);
-}
-function rotarFrase(){ const el = $('frase'); el.classList.remove('fade'); void el.offsetWidth;
-  el.innerHTML = FRASES_ACT[fi++ % FRASES_ACT.length]; el.classList.add('fade'); }
-setInterval(rotarFrase, 20000);
+
 
 /* ===== Datos: consulta cada 15 s y solo repinta si algo cambió ===== */
 let ultimo = '';
@@ -491,7 +463,7 @@ async function cargar(){
   }
   if (txt !== ultimo) { ultimo = txt; pintar(JSON.parse(txt)); }
 }
-cargar().then(()=>{ rotarAviso(); rotarFrase(); });
+cargar().then(()=>{ rotarAviso(); });
 setInterval(cargar, CONSULTA_MS);
 setInterval(()=>{ if (ultimo) pintar(JSON.parse(ultimo)); }, 5*60*1000); // repinta fechas ("Hoy", "Atrasada") aunque no cambien los datos
 </script>
