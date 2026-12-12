@@ -36,20 +36,39 @@
   .titulo .n{background:var(--rojo);color:#fff;border-radius:999px;font-size:26px;padding:4px 18px;letter-spacing:0}
   .titulo .n.cero{background:var(--verde)}
 
+  /* Columna izquierda: tareas arriba, anuncios abajo */
+  .izq{display:grid;grid-template-rows:1fr auto;gap:24px;min-height:0}
+  .izq .card{padding:22px 30px}
+  .izq .titulo{margin-bottom:14px}
+
+  /* Anuncios activos: nombre + una palabra de estado */
+  .ads{display:flex;flex-direction:column;gap:8px}
+  .ad{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;background:#1B2D22;border-radius:14px;padding:6px 12px 6px 20px;min-width:0}
+  .ad > div{min-width:0}
+  .ad b{display:block;font-size:29px;font-weight:800;line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ad small{display:block;font-size:21px;font-weight:600;color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ad em{font-style:normal;font-size:23px;font-weight:900;letter-spacing:1px;padding:7px 14px;border-radius:10px;min-width:190px;text-align:center}
+  .ad.bien em{background:rgba(139,209,58,.18);color:var(--lima)}
+  .ad.regular em{background:rgba(255,194,61,.16);color:var(--oro)}
+  .ad.empeora em{background:rgba(255,138,61,.18);color:#FF8A3D}
+  .ad.pausar em{background:var(--rojo);color:#fff}
+  .ad.nuevo em{background:rgba(255,255,255,.08);color:var(--suave)}
+  .titulo .act{font-size:22px;letter-spacing:1px;color:var(--suave)}
+
   /* Tareas */
-  #tareas{display:flex;flex-direction:column}
-  .lista{display:flex;flex-direction:column;gap:16px}
+  #tareas{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .lista{display:flex;flex-direction:column;gap:12px}
   .tarea{display:grid;grid-template-columns:14px 1fr auto;gap:22px;align-items:center;background:#1B2D22;border-radius:16px;
-    padding:20px 24px 20px 0;min-height:96px}
+    padding:14px 22px 14px 0;min-height:76px}
   .tarea i{align-self:stretch;border-radius:16px 0 0 16px;background:var(--celeste)}
   .tarea.alta i{background:var(--rojo)} .tarea.media i{background:var(--oro)}
-  .tarea p{font-size:36px;font-weight:700;line-height:1.2;
+  .tarea p{font-size:33px;font-weight:700;line-height:1.18;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .tarea em{font-style:normal;font-size:26px;font-weight:800;color:var(--suave);white-space:nowrap}
   .tarea.hoy em{color:var(--oro)} .tarea.atrasada em{color:var(--rojo)}
   .tarea.nueva{animation:nueva 2.5s ease}
   @keyframes nueva{0%{background:var(--lima);transform:scale(1.03)}100%{background:#1B2D22;transform:none}}
-  .mas{font-size:28px;font-weight:700;color:var(--suave);margin-top:14px}
+  .mas{font-size:26px;font-weight:700;color:var(--suave);margin-top:10px}
   .vacio{font-size:40px;font-weight:800;color:var(--lima);padding:30px 0}
 
   /* Derecha */
@@ -139,10 +158,16 @@
   </header>
 
   <main>
-    <section class="card" id="tareas">
-      <div class="titulo">Por hacer <span class="n" id="nTareas">0</span></div>
-      <div class="lista" id="lista"></div>
-      <div class="mas" id="mas"></div>
+    <section class="izq">
+      <div class="card" id="tareas">
+        <div class="titulo">Por hacer <span class="n" id="nTareas">0</span></div>
+        <div class="lista" id="lista"></div>
+        <div class="mas" id="mas"></div>
+      </div>
+      <div class="card" id="anuncios">
+        <div class="titulo">Anuncios activos <span class="act" id="actAds"></span></div>
+        <div class="ads" id="ads"></div>
+      </div>
     </section>
 
     <section class="der">
@@ -217,9 +242,10 @@ const MUESTRA = {
     diasMes: [{d:'2026-12-07', gasto:7501, chats:11},{d:'2026-12-08', gasto:5659, chats:7},{d:'2026-12-09', gasto:10225, chats:12},
               {d:'2026-12-10', gasto:7994, chats:16},{d:'2026-12-11', gasto:10126, chats:10},{d:'2026-12-12', gasto:52, chats:1}],
     anuncios: [
-      {nombre:'M-A · Tu patio está así', conjunto:'Maleza', gasto:23264, freq:1.41, ctr:1.98},
-      {nombre:'T1 · Árbol grande', conjunto:'Tala y poda', gasto:14032, freq:1.31, ctr:2.04},
-      {nombre:'P1 · Pasto largo', conjunto:'Pasto', gasto:3533, freq:1.14, ctr:1.34}
+      {nombre:'M-A · Tu patio está así', conjunto:'Maleza', gasto:23264, freq:1.41, ctr:1.98, chats:34, gastoReciente:9000, chatsReciente:14, gastoAntes:14264, chatsAntes:20},
+      {nombre:'T1 · Árbol grande', conjunto:'Tala y poda', gasto:14032, freq:1.31, ctr:2.04, chats:14, gastoReciente:7000, chatsReciente:4, gastoAntes:7032, chatsAntes:10},
+      {nombre:'P1 · Pasto largo', conjunto:'Pasto', gasto:3533, freq:1.14, ctr:1.34, chats:0, gastoReciente:2000, chatsReciente:0, gastoAntes:1533, chatsAntes:0},
+      {nombre:'C1 · Cerco vivo', conjunto:'Cercos', gasto:700, freq:1.02, ctr:1.1, chats:1, gastoReciente:700, chatsReciente:1, gastoAntes:0, chatsAntes:0}
     ]
   }
 };
@@ -306,11 +332,33 @@ setInterval(reloj, 1000); reloj();
 
 /* ===== Cálculos ===== */
 function agrupar(ads){
-  const m = {};
-  (ads||[]).forEach(a => { const x = m[a.nombre] || (m[a.nombre] = {nombre:a.nombre, conjunto:a.conjunto, gasto:0, fw:0, cw:0});
-    x.gasto += a.gasto; x.fw += a.freq*a.gasto; x.cw += a.ctr*a.gasto; });
-  return Object.values(m).map(x => ({nombre:x.nombre, conjunto:x.conjunto, gasto:x.gasto,
-    freq: x.gasto ? x.fw/x.gasto : 0, ctr: x.gasto ? x.cw/x.gasto : 0}));
+  const m = {}, SUM = ['gasto','chats','gastoReciente','chatsReciente','gastoAntes','chatsAntes'];
+  (ads||[]).forEach(a => { const x = m[a.nombre] || (m[a.nombre] = {nombre:a.nombre, conjunto:a.conjunto, fw:0, cw:0});
+    SUM.forEach(k => x[k] = (x[k]||0) + (+a[k]||0)); x.fw += a.freq*a.gasto; x.cw += a.ctr*a.gasto; });
+  return Object.values(m).map(x => ({...x, freq: x.gasto ? x.fw/x.gasto : 0, ctr: x.gasto ? x.cw/x.gasto : 0}));
+}
+
+/* Estado simple de cada anuncio activo (últimos 7 días).
+   prom = lo que costó un chat en promedio este mes (toda la cuenta). */
+function estadoAd(a, prom){
+  const cpc = a.chats ? a.gasto/a.chats : Infinity;
+  const cpcRec = a.chatsReciente ? a.gastoReciente/a.chatsReciente : Infinity;
+  const cpcAnt = a.chatsAntes ? a.gastoAntes/a.chatsAntes : Infinity;
+  if (a.gasto < prom * 1.5 && a.chats < 2) return {c:'nuevo', t:'NUEVO', p:'Todavía juntando datos'};
+  if (!a.chats && a.gasto >= prom * 2) return {c:'pausar', t:'PAUSAR', p:`Gastó ${clp(a.gasto)} y no trajo chats`};
+  if (a.freq >= 3) return {c:'pausar', t:'PAUSAR', p:'La gente ya lo vio demasiado'};
+  if (cpc >= prom * 2) return {c:'pausar', t:'PAUSAR', p:`Cada chat sale ${clp(cpc)}, el doble de lo normal`};
+  if (a.freq >= 2.3) return {c:'empeora', t:'EMPEORANDO', p:'La gente se está cansando de verlo'};
+  if (a.gastoReciente >= prom && (cpcRec >= cpcAnt * 1.4 || (!a.chatsReciente && a.chatsAntes)))
+    return {c:'empeora', t:'EMPEORANDO', p:'Estos últimos días trae menos chats'};
+  if (cpc <= prom * 1.1) return {c:'bien', t:'VA BIEN', p:`${a.chats} chats a ${clp(cpc)} cada uno`};
+  return {c:'regular', t:'REGULAR', p:`Chats algo caros: ${clp(cpc)} cada uno`};
+}
+const ORDEN_AD = {pausar:0, empeora:1, regular:2, bien:3, nuevo:4};
+function anunciosConEstado(ads, cpcMes){
+  const g = ads.reduce((s,a)=>s+a.gasto,0), c = ads.reduce((s,a)=>s+a.chats,0);
+  const prom = cpcMes || (c ? g/c : 1000);   // vara: lo que costó un chat en promedio este mes
+  return ads.map(a => ({...a, est: estadoAd(a, prom)})).sort((x,y) => ORDEN_AD[x.est.c]-ORDEN_AD[y.est.c] || y.gasto-x.gasto);
 }
 function calcular(D){
   const hoy = hoyISO(), mes = hoy.slice(0,7);
@@ -325,7 +373,8 @@ function calcular(D){
   const ant = D.mesAnterior || {total:0, trabajos:0, mes:''};
   return { hoy, mes, ventas, trabajos:v.length, ticket: v.length ? ventas/v.length : 0, dHoy, dAyer, gastoMes, chatsMes,
     cpcMes: chatsMes ? gastoMes/chatsMes : 0, ant, meta: +D.metaMensual || 0,
-    ritmo: diaMes ? ventas/diaMes*diasMes : 0, diasRestantes: diasMes - diaMes, ads: agrupar(D.meta.anuncios) };
+    ritmo: diaMes ? ventas/diaMes*diasMes : 0, diasRestantes: diasMes - diaMes,
+    ads: anunciosConEstado(agrupar(D.meta.anuncios), chatsMes ? gastoMes/chatsMes : 0) };
 }
 
 /* ===== Pintar ===== */
@@ -337,7 +386,7 @@ function pintar(D){
   const orden = {alta:0, media:1, baja:2};
   const t = (D.tareas||[]).filter(x=>!x.hecha)
     .sort((a,b)=>(orden[a.prioridad]??3)-(orden[b.prioridad]??3) || (a.vence||'9').localeCompare(b.vence||'9'));
-  const MAX = 6;
+  const MAX = 6;   // después se esconden las que no caben en la tarjeta
   $('lista').innerHTML = t.slice(0,MAX).map(x => {
     const est = !x.vence ? '' : x.vence < C.hoy ? 'atrasada' : x.vence === C.hoy ? 'hoy' : '';
     const lbl = !x.vence ? '' : est === 'atrasada' ? 'Atrasada' : est === 'hoy' ? 'Hoy' :
@@ -346,7 +395,14 @@ function pintar(D){
     return `<div class="tarea ${x.prioridad||''} ${est} ${nueva}"><i></i><p>${esc(x.texto)}</p><em>${lbl}</em></div>`;
   }).join('') || '<div class="vacio">Nada pendiente.<br>Sal a vender.</div>';
   vistos = new Set(t.map(x=>x.id));
-  $('mas').textContent = t.length > MAX ? `+ ${t.length-MAX} más` : '';
+  const MAXAD = 3;   // anuncios a la vista (se pintan antes de medir cuántas tareas caben)
+  $('ads').innerHTML = C.ads.slice(0,MAXAD).map(a =>
+    `<div class="ad ${a.est.c}"><div><b>${esc(a.nombre)}</b><small>${esc(a.est.p)}</small></div><em>${a.est.t}</em></div>`).join('')
+    || '<div class="vacio" style="font-size:32px;padding:10px 0">No hay anuncios activos</div>';
+  $('actAds').textContent = C.ads.length > MAXAD ? `${C.ads.length} activos · + ${C.ads.length-MAXAD} más` : C.ads.length ? `${C.ads.length} activos` : '';
+  const tope = $('tareas').clientHeight - 50; let ocultas = Math.max(0, t.length - MAX);
+  [...$('lista').children].reverse().forEach(el => { if ($('lista').children.length > 1 && el.offsetTop + el.offsetHeight > tope) { el.remove(); ocultas++; } });
+  $('mas').textContent = ocultas ? `+ ${ocultas} más` : '';
   $('nTareas').textContent = t.length; $('nTareas').classList.toggle('cero', !t.length);
 
   // Ventas
@@ -361,7 +417,7 @@ function pintar(D){
   $('pctAnt').textContent = !C.ant.total ? '' : pAnt >= 100 ? `¡Superado! ${pAnt.toFixed(0)}%` : `Vas en el ${pAnt.toFixed(0)}%`;
   $('pctAnt').className = 'pct' + (pAnt >= 100 ? ' ok' : '');
 
-  // Anuncios
+  // Números de hoy
   contar($('chats'), C.dHoy.chats, num);
   const dc = C.dHoy.chats - C.dAyer.chats;
   $('sChats').innerHTML = `ayer <b>${C.dAyer.chats}</b> · mes <b>${num(C.chatsMes)}</b>`;
@@ -378,11 +434,13 @@ function pintar(D){
 let AVISOS = [], ai = 0;
 function avisos(C){
   const a = [], ads = C.ads.filter(x=>x.gasto>1000);
-  ads.filter(x=>x.freq>=2.5 || (x.freq>=1.8 && x.ctr<1)).forEach(x =>
-    a.push({t:'bad', ic:'!', h:`Se está cansando: ${x.nombre}`, p:`La gente ya lo vio mucho (frecuencia ${x.freq.toFixed(1)}). Cambia el video o la foto.`}));
+  C.ads.filter(x=>x.est.c==='pausar').forEach(x =>
+    a.push({t:'bad', ic:'■', h:`Pausa este anuncio: ${x.nombre}`, p:x.est.p + '. Apágalo y pon esa plata en el que va bien.'}));
+  C.ads.filter(x=>x.est.c==='empeora').forEach(x =>
+    a.push({t:'warn', ic:'↘', h:`Va empeorando: ${x.nombre}`, p:x.est.p + '. Prepara un video o foto nueva.'}));
   if (C.dHoy.gasto < 500 && horaCL() >= 11) a.push({t:'warn', ic:'⏸', h:'Los anuncios están casi parados hoy', p:`Llevas ${clp(C.dHoy.gasto)}. Revisa que estén activos.`});
-  const mejor = [...ads].sort((x,y)=>y.ctr-x.ctr)[0];
-  if (mejor) a.push({t:'ok', ic:'▲', h:`El mejor anuncio: ${mejor.nombre}`, p:`${mejor.ctr.toFixed(1)}% de la gente que lo ve hace clic. Dale más presupuesto.`});
+  const mejor = C.ads.filter(x=>x.est.c==='bien').sort((x,y)=>y.chats-x.chats)[0];
+  if (mejor) a.push({t:'ok', ic:'▲', h:`El mejor anuncio: ${mejor.nombre}`, p:`${mejor.est.p}. Dale más presupuesto.`});
   if (C.ant.total && C.ventas < C.ant.total) a.push({t:'warn', ic:'◎', h:`Te faltan ${clp(C.ant.total-C.ventas)} para igualar ${nombreMes(C.ant.mes)}`,
     p: C.ticket ? `Son unos ${Math.ceil((C.ant.total-C.ventas)/C.ticket)} trabajos en ${C.diasRestantes} días.` : `Quedan ${C.diasRestantes} días.`});
   if (C.ritmo) a.push({t: C.ritmo >= C.ant.total ? 'ok' : 'warn', ic:'→', h:`A este ritmo cierras ${nombreMes(C.mes)} en ${clp(C.ritmo)}`, p:'Cada trabajo que cierres hoy sube esta cifra.'});
@@ -424,7 +482,7 @@ setInterval(rotarFrase, 20000);
 let ultimo = '';
 async function cargar(){
   let txt;
-  if (!API_URL) { if (location.protocol !== 'file:') { $('sinred').textContent = 'Falta la clave en la dirección'; $('sinred').style.display = 'block'; return; }
+  if (!API_URL) { if (location.protocol === 'https:') { $('sinred').textContent = 'Falta la clave en la dirección'; $('sinred').style.display = 'block'; return; }
     txt = JSON.stringify(MUESTRA); }   // datos de ejemplo solo al abrir el archivo en el computador
   else {
     try { const r = await fetch(API_URL + '?p=data&k=' + encodeURIComponent(API_KEY) + '&t=' + Date.now()); txt = await r.text(); JSON.parse(txt);
