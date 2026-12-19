@@ -214,7 +214,7 @@ if (_hash.get('k')) { try { localStorage.setItem('jardival_k', _hash.get('k')); 
 const API_KEY = window.__K || _hash.get('k') || (() => { try { return localStorage.getItem('jardival_k') || ''; } catch(e){ return ''; } })();
 const API_URL = window.__API || (API_KEY ? API_BASE : '');
 const CONSULTA_MS = 15 * 1000;          // revisa cambios cada 15 segundos
-const MODO_NOCHE = true;                  // reloj tenue de 22:00 a 07:00
+const MODO_NOCHE = false;                 // reloj de noche apagado: siempre el panel
 const NOCHE_DESDE = 22, NOCHE_HASTA = 7;
 const TZ = 'America/Santiago';
 
